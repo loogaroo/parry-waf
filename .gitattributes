@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.mmdb binary
+
+/.github            export-ignore
+/.gitattributes     export-ignore
+/.gitignore         export-ignore
+/.env.example       export-ignore
+/artisan            export-ignore
+/benchmarks         export-ignore
+/compose.yaml       export-ignore
+/phpstan.neon.dist  export-ignore
+/phpunit.xml.dist   export-ignore
+/pint.json          export-ignore
+/testbench.yaml     export-ignore
+/tests              export-ignore
+/workbench          export-ignore

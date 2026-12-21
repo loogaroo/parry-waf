@@ -1,0 +1,11 @@
+/vendor/
+/build/
+/composer.lock
+/.env
+/.phpunit.cache/
+/.phpunit.result.cache
+/benchmarks/results/
+.DS_Store
+.idea/
+.vscode/
+/PROMPT.md

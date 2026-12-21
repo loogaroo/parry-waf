@@ -1,0 +1,10 @@
+providers:
+  - Loogaroo\Parry\ParryServiceProvider
+  - Workbench\App\Providers\WorkbenchServiceProvider
+
+env:
+  - APP_ENV=local
+  - APP_DEBUG=true
+  - APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  - CACHE_STORE=file
+  - SESSION_DRIVER=file

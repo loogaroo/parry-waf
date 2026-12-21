@@ -1,0 +1,10 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * Development shortcut: allows "sail artisan …" inside the package.
+ * Delegates to Testbench (Laravel test application). Excluded from the
+ * Composer archive.
+ */
+
+require __DIR__.'/vendor/bin/testbench';

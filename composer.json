@@ -1,0 +1,79 @@
+{
+    "name": "loogaroo/parry-waf",
+    "description": "Parry — Web Application Firewall (WAF) for Laravel.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://github.com/loogaroo/parry-waf",
+    "support": {
+        "issues": "https://github.com/loogaroo/parry-waf/issues",
+        "source": "https://github.com/loogaroo/parry-waf"
+    },
+    "keywords": [
+        "laravel",
+        "waf",
+        "firewall",
+        "security",
+        "owasp"
+    ],
+    "authors": [
+        {
+            "name": "Loogaroo"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/cache": "^12.0 || ^13.0",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/log": "^12.0 || ^13.0",
+        "illuminate/routing": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "illuminate/view": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.20",
+        "laravel/sail": "^1.41",
+        "maxmind-db/reader": "^1.11",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "pestphp/pest": "^3.8 || ^4.0"
+    },
+    "suggest": {
+        "ext-intl": "Unicode normalization of inspected values (recommended).",
+        "ext-redis": "Redis statistics strategy (sorted sets) when the cache store is Redis.",
+        "maxmind-db/reader": "Location and operator of IP addresses in the admin, with the GeoLite2 databases."
+    },
+    "autoload": {
+        "psr-4": {
+            "Loogaroo\\Parry\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Loogaroo\\Parry\\Tests\\": "tests/",
+            "Workbench\\App\\": "workbench/app/"
+        }
+    },
+    "scripts": {
+        "test": "@php vendor/bin/pest",
+        "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "@php vendor/bin/pint",
+        "bench": "@php benchmarks/run.php"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Loogaroo\\Parry\\ParryServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
