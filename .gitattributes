@@ -5,6 +5,7 @@
 /.gitattributes     export-ignore
 /.gitignore         export-ignore
 /.env.example       export-ignore
+/art                export-ignore
 /artisan            export-ignore
 /benchmarks         export-ignore
 /compose.yaml       export-ignore

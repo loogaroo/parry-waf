@@ -1,14 +1,27 @@
-<p align="center"><img src="resources/brand/parry-mark.svg" width="96" height="96" alt="Parry"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/loogaroo/parry-waf/main/resources/brand/parry-mark.svg" width="96" height="96" alt="Parry"></p>
 
 # Parry — WAF for Laravel
+
+[![Latest version](https://img.shields.io/packagist/v/loogaroo/parry-waf)](https://packagist.org/packages/loogaroo/parry-waf)
+[![Downloads](https://img.shields.io/packagist/dt/loogaroo/parry-waf)](https://packagist.org/packages/loogaroo/parry-waf)
+[![PHP version](https://img.shields.io/packagist/dependency-v/loogaroo/parry-waf/php)](https://packagist.org/packages/loogaroo/parry-waf)
+[![License](https://img.shields.io/packagist/l/loogaroo/parry-waf)](LICENSE)
+[![Tests](https://github.com/loogaroo/parry-waf/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/loogaroo/parry-waf/actions/workflows/tests.yml)
+[![Static analysis](https://github.com/loogaroo/parry-waf/actions/workflows/static-analysis.yml/badge.svg?branch=main)](https://github.com/loogaroo/parry-waf/actions/workflows/static-analysis.yml)
+[![Code style](https://github.com/loogaroo/parry-waf/actions/workflows/code-style.yml/badge.svg?branch=main)](https://github.com/loogaroo/parry-waf/actions/workflows/code-style.yml)
+[![Security audit](https://github.com/loogaroo/parry-waf/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/loogaroo/parry-waf/actions/workflows/security.yml)
+[![Coverage](https://img.shields.io/badge/coverage-%E2%89%A5%2090%25-brightgreen)](https://github.com/loogaroo/parry-waf/actions/workflows/tests.yml)
 
 Parry is a web application firewall (WAF) for Laravel 12 and 13. It inspects every request before your application, detects common attacks (OWASP Top 10) through *anomaly scoring*, blocks or logs them, bans repeat offenders, limits flooding, and ships an admin interface with no front-end dependency.
 
 > **Defense in depth, not a replacement.** Parry does not replace input validation, prepared statements (Eloquent, Query Builder), Blade escaping or security updates. It is an extra layer that stops scanner noise and part of the known attacks; a vulnerable application stays vulnerable to an attack that no signature recognizes.
 
+![Parry dashboard: analyzed requests, detections, blocked requests and bans](https://raw.githubusercontent.com/loogaroo/parry-waf/main/art/dashboard.png)
+
 ## Contents
 
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Going live: detect, then block](#going-live-detect-then-block)
@@ -43,6 +56,22 @@ Parry is a web application firewall (WAF) for Laravel 12 and 13. It inspects eve
 - **Admin** without npm or CDN: dashboard, incidents, top lists, IPs, logs, configuration, payload tester.
 - **Laravel events** and **artisan commands**.
 - **Overhead < 0.5 ms** at p95 on a 20-field form; an internal WAF exception never breaks the request.
+
+## Screenshots
+
+Demo data. The admin is served by the package: nothing to build or publish.
+
+**Incident details**: the request, the origin of the IP and the rules that matched.
+
+![Incident details](https://raw.githubusercontent.com/loogaroo/parry-waf/main/art/incident.png)
+
+**Rule explanations**: what each rule detects, an example, the possible consequences and the usual false positives.
+
+![Explanation of the SQLI-002 rule](https://raw.githubusercontent.com/loogaroo/parry-waf/main/art/rule.png)
+
+**Logs**: one JSON line per event, with links to the incident and filters by IP or rule.
+
+![Logs](https://raw.githubusercontent.com/loogaroo/parry-waf/main/art/logs.png)
 
 ## Requirements
 
@@ -494,7 +523,7 @@ open http://localhost:8090/parry
 
 Independent measurement with [GoTestWAF](https://github.com/wallarm/gotestwaf): `benchmarks/gotestwaf.sh` (results and analysis in [benchmarks/GOTESTWAF.md](benchmarks/GOTESTWAF.md)).
 
-Another PHP version can be tested through `PARRY_PHP_VERSION` in `.env` (8.2 to 8.5), then `vendor/bin/sail build`. The CI runs Pint, PHPStan and the tests on PHP 8.2 to 8.5 with Laravel 12 and 13.
+Another PHP version can be tested through `PARRY_PHP_VERSION` in `.env` (8.2 to 8.5), then `vendor/bin/sail build`. The CI runs the tests on PHP 8.2 to 8.5 with Laravel 12 and 13, checks a minimum coverage of 90%, and runs PHPStan, Pint and `composer audit`.
 
 Layout: `src/Engine` (engine), `src/Rules` (rules), `src/Ip`, `src/RateLimit`, `src/Logging`, `src/Stats`, `src/Admin`, `src/Console`, `src/Events`; test corpus in `tests/Fixtures/attacks.php` and `tests/Fixtures/legitimate.php` (French data on purpose).
 

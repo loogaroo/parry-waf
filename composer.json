@@ -1,6 +1,6 @@
 {
     "name": "loogaroo/parry-waf",
-    "description": "Parry — Web Application Firewall (WAF) for Laravel.",
+    "description": "Web application firewall (WAF) for Laravel: blocks SQL injection, XSS, path traversal and scanners, bans attackers, with an admin dashboard.",
     "type": "library",
     "license": "MIT",
     "homepage": "https://github.com/loogaroo/parry-waf",
@@ -10,10 +10,19 @@
     },
     "keywords": [
         "laravel",
+        "laravel-package",
         "waf",
+        "web-application-firewall",
         "firewall",
         "security",
-        "owasp"
+        "owasp",
+        "sql-injection",
+        "xss",
+        "intrusion-detection",
+        "brute-force",
+        "rate-limiting",
+        "ip-ban",
+        "livewire"
     ],
     "authors": [
         {

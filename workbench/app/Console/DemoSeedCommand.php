@@ -46,7 +46,7 @@ final class DemoSeedCommand extends Command
                 'path' => Request::create($case['payload'], 'GET', [], [], [], $server),
                 'ua' => Request::create('/', 'GET', [], [], [], ['HTTP_USER_AGENT' => $case['payload']] + $server),
                 'raw' => Request::create('/import', 'POST', [], [], [], $server + ['CONTENT_TYPE' => 'application/xml'], $case['payload']),
-                default => Request::create('/recherche', 'POST', ['q' => $case['payload']], [], [], $server),
+                default => Request::create('/search', 'POST', ['q' => $case['payload']], [], [], $server),
             };
 
             $verdict = $firewall->process($request);

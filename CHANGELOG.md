@@ -3,6 +3,12 @@
 All notable changes to Parry are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-21
+
+- README: screenshots of the admin and status badges.
+- CI: separate workflows for the tests, static analysis, code style and security audit; minimum coverage of 90%.
+- Composer: more precise description and keywords.
+
 ## [0.1.0] - 2026-12-21
 
 First release.

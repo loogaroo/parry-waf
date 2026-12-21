@@ -1,4 +1,4 @@
-name: CI
+name: Tests
 
 on:
   push:
@@ -9,19 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  quality:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: intl, redis, pdo_sqlite
-          coverage: none
-      - run: composer update --prefer-dist --no-progress --no-interaction
-      - run: composer format -- --test
-      - run: composer analyse -- --no-progress
-
   tests:
     runs-on: ubuntu-latest
     strategy:
@@ -47,7 +34,7 @@ jobs:
     env:
       REDIS_HOST: 127.0.0.1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -58,3 +45,24 @@ jobs:
           composer require --dev "orchestra/testbench:^${{ matrix.testbench }}.0" --no-update --no-scripts
           composer update --prefer-dist --no-progress --no-interaction
       - run: composer test
+
+  coverage:
+    runs-on: ubuntu-latest
+    name: Coverage (90% minimum)
+    services:
+      redis:
+        image: redis:alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      REDIS_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, redis, pdo_sqlite
+          coverage: pcov
+      - run: composer update --prefer-dist --no-progress --no-interaction
+      # The README badge states this minimum: change both together.
+      - run: composer test -- --coverage --min=90
