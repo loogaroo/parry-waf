@@ -183,11 +183,13 @@ final class Firewall
         $truncation = $context->truncated ? $this->rules->enabledSignature(self::TRUNCATED) : null;
         $strict = $truncation !== null && Wildcard::matches($this->strictPaths, $context->path);
         $truncatedTargets = [];
+        $incomplete = false;
 
         if ($truncation !== null && $context->budgetExceeded) {
             $detections[] = new Detection(self::TRUNCATED, Category::ProtocolAnomaly, $truncation->score, 'request', 'inspection budget exceeded', $strict);
             $score += $truncation->score;
             $critical = $critical || $strict;
+            $incomplete = true;
         }
 
         if ($score < $threshold && ! $critical) {
@@ -197,7 +199,8 @@ final class Firewall
                 foreach ($context->targets as $target) {
                     $source = $target->source;
 
-                    if ($source->allowsSafeValueShortcut() && strspn($target->value, self::SAFE_CHARACTERS) === \strlen($target->value)) {
+                    if ($source->allowsSafeValueShortcut() && strspn($target->value, self::SAFE_CHARACTERS) === \strlen($target->value)
+                        && ! self::looksLikeToken($target->value)) {
                         continue;
                     }
 
@@ -210,8 +213,11 @@ final class Firewall
                     if ($truncation !== null && $target->truncated && ! isset($truncatedTargets[$target->name()])
                         && ! isset($excluded['categories'][Category::ProtocolAnomaly->value]) && ! isset($excluded['rules'][self::TRUNCATED])) {
                         $truncatedTargets[$target->name()] = true;
-                        $detections[] = new Detection(self::TRUNCATED, Category::ProtocolAnomaly, $truncation->score, $target->name(), 'value partially inspected', $strict);
-                        $score += $truncation->score;
+                        // Reported for each value, but scored once: several long fields are not worse than one.
+                        $points = $incomplete ? 0 : $truncation->score;
+                        $incomplete = true;
+                        $detections[] = new Detection(self::TRUNCATED, Category::ProtocolAnomaly, $points, $target->name(), 'value partially inspected', $strict);
+                        $score += $points;
                         $critical = $strict;
 
                         if ($critical || $score >= $threshold) {
@@ -288,6 +294,15 @@ final class Firewall
         }
 
         return $this->decide($score, $critical, $detections, $errors);
+    }
+
+    /**
+     * Whether a value made of safe characters may be a JSON Web Token: its
+     * header still has to be inspected (JWT-001).
+     */
+    private static function looksLikeToken(string $value): bool
+    {
+        return $value[0] === 'e' && (str_starts_with($value, 'ey') || str_starts_with($value, 'ew')) && str_contains($value, '.');
     }
 
     /**

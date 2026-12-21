@@ -3,6 +3,21 @@
 All notable changes to Parry are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- File uploads: executable files, double extensions and server configuration files are blocked (`UPLOAD-001` to `003`). Applications that receive source code must exclude the field.
+- Spreadsheet formulas that start a program or call a remote address (`CSV-001`, `CSV-002`).
+- JSON Web Tokens without signature (`JWT-001`), including in the `Authorization` header, of which only the token header is inspected.
+- Telescope, Horizon, Debugbar, Clockwork and Ignition addresses when the tool is not installed (`PROBE-010`).
+- Disguised system paths (`LFI-007`), bare SQL conditions and queries (`SQLI-018`), more shell and Shellshock variants.
+- WAF Comparison Project benchmark: `benchmarks/wcp.php`.
+
+### Fixed
+- `PROTO-009` is scored once per request: several long values no longer block on their own.
+- False positives on GraphQL queries, `javascript:void(0)` links in analytics cookies, multi-line text with "Location:" or "Host:", `&id&`, `/hudson…` pages and images followed by "?" (now `RFI-009`, score 3).
+- File names and tokens made only of letters, digits, `.`, `-` and `_` were not inspected.
+
 ## [0.1.1] - 2026-12-21
 
 - README: screenshots of the admin and status badges.

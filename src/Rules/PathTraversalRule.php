@@ -44,6 +44,7 @@ final class PathTraversalRule extends PatternRule
             new Signature('LFI-003', 'php://(?:filter|input|fd|memory|temp|stdin)\b', 5, description: 'php:// wrapper'),
             new Signature('LFI-004', "(?:^|{$sep})(?:\\.env|\\.git{$sep}(?:config|head)|storage{$sep}logs{$sep}[\\w.-]+\\.log)\\b", 5, description: 'Sensitive application file'),
             new Signature('LFI-006', '\\\\\\\\[\w.:\[\]-]+\\\\[a-z]\$\\\\|\bntuser\.dat\b|\\\\windows\\\\(?:system32|win\.ini)|\bc\$\\\\', 5, description: 'Windows administrative share / UNC'),
+            new Signature('LFI-007', 'boot\.ini\b|etc\S{1,12}?passwd\b|windows\S{1,12}?system32\b', 5, description: 'System file behind a disguised separator'),
             new Signature('LFI-005', "(?:^|{$sep}|[=\\s]){$dot}{2}{$sep}", 2, paranoia: 2, description: 'Single directory traversal'),
         ];
     }
@@ -58,6 +59,6 @@ final class PathTraversalRule extends PatternRule
      */
     protected function triggerKeywords(): array
     {
-        return ['..', '.env', '.git', '.htpasswd', '.ini', 'ntuser', '$\\'];
+        return ['..', '.env', '.git', '.htpasswd', '.ini', 'passwd', 'system32', 'ntuser', '$\\'];
     }
 }

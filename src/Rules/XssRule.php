@@ -31,7 +31,7 @@ final class XssRule extends PatternRule
         return [
             new Signature('XSS-001', '<\s*/?\s*script\b', 5, description: 'Script tag'),
             new Signature('XSS-002', '<[a-z][^>]{0,200}?[\s/"\'`]on[a-z]{3,25}\s*=', 5, description: 'Event handler in a tag'),
-            new Signature('XSS-003', '(?:^|[^a-z])(?:j\s?a\s?v\s?a|v\s?b|l\s?i\s?v\s?e)\s?s\s?c\s?r\s?i\s?p\s?t:[^\n]{0,100}?[(=.`\'"\[;]', 5, description: 'javascript: / vbscript: URI'),
+            new Signature('XSS-003', '(?:^|[^a-z])(?:j\s?a\s?v\s?a|v\s?b|l\s?i\s?v\s?e)\s?s\s?c\s?r\s?i\s?p\s?t:(?!\s*(?:void\s*\(\s*(?:0|null)?\s*\)|\(void\)|(?=;))\s*;?\s*(?:$|["\'}\]\\\\]|&(?:amp;)?[\w.]+=))(?!\d+\.\d)[^\n]{0,100}?[(=.`\'"\[;]', 5, description: 'javascript: / vbscript: URI'),
             new Signature('XSS-004', '<\s*(?:iframe|frame|frameset|object|embed|applet|meta|base|link|form|svg|math|isindex|xml|import|style)\b', 3, description: 'Dangerous tag'),
             new Signature('XSS-005', '\b(?:alert|prompt|confirm|eval)\s*(?:\(|`)|\bdocument\s*\.\s*(?:cookie|domain|write|location)\b|\bwindow\s*\.\s*location\b|\.innerhtml\s*=|\bstring\s*\.\s*fromcharcode\b|\bconstructor\s*\.\s*constructor\b|\bsettimeout\s*\(\s*[\'"`]', 3, description: 'JavaScript sink'),
             new Signature('XSS-006', '\bdata:\s*(?:text/html|text/javascript|application/(?:x-)?javascript|image/svg\+xml)\s*[;,]', 5, description: 'Executable data: URI'),

@@ -90,6 +90,11 @@ final class RequestContextFactory
             }
         }
 
+        // Bearer token: only the header of a JWT is inspected, never its content or signature.
+        if (preg_match('/^bearer\s+(e[yw][\w-]+\.)/i', (string) $request->headers->get('authorization'), $token) === 1) {
+            $bag->add(TargetSource::Header, 'authorization', $token[1]);
+        }
+
         if ($settings->inspectFiles) {
             $this->files($bag, $request->files->all(), '', 0);
         }

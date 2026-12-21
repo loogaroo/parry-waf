@@ -40,11 +40,11 @@ enum TargetSource: string
 
     /**
      * Whether a "safe" value (plain alphanumeric) may be skipped without
-     * normalization or rules. Never for the path and headers, which are
-     * inspected by specific rules (scanners, probes).
+     * normalization or rules. Never for the path, headers and file names, which
+     * are inspected by specific rules (scanners, probes, extensions).
      */
     public function allowsSafeValueShortcut(): bool
     {
-        return $this !== self::Path && $this !== self::Header;
+        return $this !== self::Path && $this !== self::Header && $this !== self::File;
     }
 }

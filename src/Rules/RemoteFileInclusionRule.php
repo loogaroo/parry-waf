@@ -28,7 +28,8 @@ final class RemoteFileInclusionRule extends PatternRule
     public function signatures(): array
     {
         return [
-            new Signature('RFI-001', '^(?:https?|ftps?)://[^\s?]+\.(?:php\d?|phtml|txt|inc|sh|pl|py|cgi|asp|jsp|gif|jpe?g|png)\?+$', 5, description: 'Remote script followed by "?"'),
+            new Signature('RFI-001', '^(?:https?|ftps?)://[^\s?]+\.(?:php\d?|phtml|txt|inc|sh|pl|py|cgi|asp|jsp)\?+$', 5, description: 'Remote script followed by "?"'),
+            new Signature('RFI-009', '^(?:https?|ftps?)://[^\s?]+\.(?:gif|jpe?g|png)\?+$', 3, description: 'Remote image followed by "?"'),
             new Signature('RFI-002', '^(?:https?|ftps?)://(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?/[^\s]*\.(?:php\d?|phtml|txt|inc|sh|pl|py|cgi)\b', 5, description: 'Remote script on an IP address'),
             new Signature('RFI-003', '\b(?:data|expect|phar|zip|ogg|rar|glob|ssh2(?:\.\w+)?)://', 5, description: 'PHP inclusion wrapper'),
             new Signature('RFI-004', '(?:https?|ftps?)://\S*\b(?:c99|r57|c100|wso|b374k|webshell|phpshell|shell)\.(?:php\d?|txt)\b', 5, description: 'Known PHP shell'),

@@ -26,6 +26,9 @@ enum Category: string
     case LdapInjection = 'ldap';
     case NoSqlInjection = 'nosql';
     case JndiInjection = 'jndi';
+    case FileUpload = 'file_upload';
+    case FormulaInjection = 'formula';
+    case TokenForgery = 'token';
 
     /**
      * Human-readable label (admin, commands).
@@ -50,6 +53,9 @@ enum Category: string
             self::LdapInjection => 'LDAP injection',
             self::NoSqlInjection => 'NoSQL injection',
             self::JndiInjection => 'JNDI injection (Log4Shell)',
+            self::FileUpload => 'Dangerous file upload',
+            self::FormulaInjection => 'Spreadsheet formula injection',
+            self::TokenForgery => 'Forged token (JWT)',
         };
     }
 }

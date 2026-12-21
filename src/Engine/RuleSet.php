@@ -9,6 +9,8 @@ use LogicException;
 use Loogaroo\Parry\Rules\CommandInjectionRule;
 use Loogaroo\Parry\Rules\Contracts\RequestRule;
 use Loogaroo\Parry\Rules\Contracts\Rule;
+use Loogaroo\Parry\Rules\FileUploadRule;
+use Loogaroo\Parry\Rules\FormulaInjectionRule;
 use Loogaroo\Parry\Rules\HeaderInjectionRule;
 use Loogaroo\Parry\Rules\JndiInjectionRule;
 use Loogaroo\Parry\Rules\LdapInjectionRule;
@@ -25,6 +27,7 @@ use Loogaroo\Parry\Rules\Signature;
 use Loogaroo\Parry\Rules\SqlInjectionRule;
 use Loogaroo\Parry\Rules\SsrfRule;
 use Loogaroo\Parry\Rules\TemplateInjectionRule;
+use Loogaroo\Parry\Rules\UnsignedTokenRule;
 use Loogaroo\Parry\Rules\XssRule;
 use Loogaroo\Parry\Rules\XxeRule;
 use Loogaroo\Parry\Settings;
@@ -59,6 +62,9 @@ final class RuleSet
         LdapInjectionRule::class,
         NoSqlInjectionRule::class,
         JndiInjectionRule::class,
+        FileUploadRule::class,
+        FormulaInjectionRule::class,
+        UnsignedTokenRule::class,
     ];
 
     /** @var array<string, list<CompiledRule>> Value rules per source (key: TargetSource::value). */

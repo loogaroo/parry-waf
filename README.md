@@ -42,10 +42,10 @@ Parry is a web application firewall (WAF) for Laravel 12 and 13. It inspects eve
 
 ## Features
 
-- **17 rule categories, 127 signatures** with stable identifiers (`SQLI-001`, `XSS-002`…): SQL injection, XSS, path traversal / LFI, RFI, command injection, PHP injection and serialized objects, SSRF, XXE, CRLF injection, template injection (SSTI), server-side includes, LDAP injection, NoSQL injection, Log4Shell (JNDI), scanners, sensitive file probes, protocol anomalies.
+- **20 rule categories, 137 signatures** with stable identifiers (`SQLI-001`, `XSS-002`…): SQL injection, XSS, path traversal / LFI, RFI, command injection, PHP injection and serialized objects, SSRF, XXE, CRLF injection, template injection (SSTI), server-side includes, LDAP injection, NoSQL injection, Log4Shell (JNDI), dangerous file uploads, spreadsheet formulas, unsigned JWTs, scanners, sensitive file probes, protocol anomalies.
 - **Anti-evasion normalization**: bounded recursive URL-decode, HTML entities, null bytes, SQL comments, Unicode NFKC (with `ext-intl`).
 - **Anomaly scoring** with a threshold, critical rules, paranoia levels 1 to 4, `off` / `detect` / `block` modes.
-- **Independently measured** with GoTestWAF: 96% of attacks blocked excluding Base64-encoded payloads, 0 false positives ([details](benchmarks/GOTESTWAF.md)).
+- **Measured with public benchmarks**: 96% of GoTestWAF attacks blocked excluding Base64-encoded payloads ([details](benchmarks/GOTESTWAF.md)); 99.2% of one million recorded legitimate requests accepted and 92% of attacks blocked with the WAF Comparison Project ([details](benchmarks/WCP.md)).
 - **Built for French-language applications**: no false positive at level 1 on apostrophes, sentences containing "select", "union", "or"…, e-mails, URLs, Markdown, JSON, phone numbers and amounts.
 - **IPs**: allowlist and blocklist (IPv4, IPv6, CIDR), bans stored in the cache (IPv6 per /64 network), progressive automatic bans, flood protection (RateLimiter).
 - **Behavioral abuse**: login brute force, credential stuffing, 404 scanning; Host header check.
@@ -138,7 +138,7 @@ Inspected sizes are capped (8 KB per value, 64 KB per request by default); the c
 
 **Headers**: by default every header is inspected (`inspection.headers = ['*']`), except those in `inspection.header_exclusions`: tokens and credentials (`authorization`, `cookie`, `x-csrf-token`…) and technical browser headers (`accept*`, `sec-*`, `if-*`…). If a header specific to your infrastructure triggers false positives, add it to that list.
 
-So that an attacker cannot hide a payload behind padding, an overlong value is inspected **at its start and end**, content beyond the maximum depth is inspected as a block, and any incomplete inspection adds the `PROTO-009` signature (score 2: reported, but not enough to block on its own). On the sensitive paths listed in `inspection.strict_paths` (e.g. `login`, `api/*`), an incomplete inspection blocks immediately. A legitimately long field (article, rich editor) is excluded like any other: `['parameters' => ['content'], 'rules' => ['PROTO-009']]`.
+So that an attacker cannot hide a payload behind padding, an overlong value is inspected **at its start and end**, content beyond the maximum depth is inspected as a block, and any incomplete inspection adds the `PROTO-009` signature (score 2, once per request: reported, but not enough to block on its own). On the sensitive paths listed in `inspection.strict_paths` (e.g. `login`, `api/*`), an incomplete inspection blocks immediately. A legitimately long field (article, rich editor) is excluded like any other: `['parameters' => ['content'], 'rules' => ['PROTO-009']]`.
 
 **Block page**: the 403 and 429 pages are neutral (no mention of Parry) and translated with Laravel's translator, following the application locale. English and French are provided; publish them with `php artisan vendor:publish --tag=parry-translations` to edit them or add a language.
 
@@ -207,12 +207,15 @@ Custom update routes (prefix, tenant) are covered by `*/livewire/update`; other 
 | XXE | `XXE` | external entities, billion laughs, XInclude |
 | CRLF injection | `CRLF` | injected HTTP headers |
 | Scanners | `SCAN` | sqlmap, nikto, nuclei, wpscan… (User-Agent) |
-| File probes | `PROBE` | `.env`, `.git/`, `wp-admin`, `phpmyadmin`, backups |
+| File probes | `PROBE` | `.env`, `.git/`, `wp-admin`, `phpmyadmin`, backups, Telescope or Debugbar when not installed |
 | Template injection | `SSTI` | `{{7*7}}`, Jinja internal objects, FreeMarker, Twig |
 | Server-side includes | `SSI` | `<!--#exec`, `<!--#include` |
 | LDAP injection | `LDAP` | `*(\|(objectclass=*))`, `)(&` |
 | NoSQL injection | `NOSQL` | `$where`, `$ne`, `db.users.find()` |
 | Log4Shell | `JNDI` | `${jndi:ldap://…}`, obfuscated forms |
+| File upload | `UPLOAD` | `shell.php`, `photo.php.jpg`, `.htaccess` |
+| Spreadsheet formula | `CSV` | `=cmd\|"/c calc"!A1`, `=WEBSERVICE(…)` in a future export |
+| Forged token | `JWT` | JSON Web Token with `alg: none` |
 | Protocol | `PROTO` | disallowed method, oversized body, exotic charset, incomplete inspection, disallowed host |
 
 The full catalog (identifier, score, level, status) is shown in the admin, on the *Configuration* page: select a rule for its explanation, an example, the possible consequences and the usual false positives.
@@ -479,7 +482,7 @@ vendor/bin/sail php benchmarks/run.php --iterations=10000 --store=array,file,dat
 
 ## Limitations
 
-- **Measured coverage**: with GoTestWAF, 96% of plain or URL-encoded attacks are blocked; Base64-encoded payloads are not decoded (like OWASP CRS by default); a value made only of letters, digits, `.`, `-`, `_` and `@` (identifier, e-mail) is not inspected, as an optimization.
+- **Measured coverage**: with GoTestWAF, 96% of plain or URL-encoded attacks are blocked; Base64-encoded payloads are not decoded (like OWASP CRS by default); a value made only of letters, digits, `.`, `-`, `_` and `@` (identifier, e-mail) is not inspected, as an optimization, except file names and JSON Web Tokens.
 - **Signatures**: Parry recognizes known patterns. A novel attack, a logic flaw (IDOR, access control) or an injection in a format that is not inspected goes undetected.
 - **Inspected content**: path, query, body (form, JSON, XML/raw text), parameter names, cookies, selected headers, file names. Not the content of uploaded files nor binary bodies. Beyond the size limits, the middle of a very long value is not inspected: this is reported (`PROTO-009`) and blocks on strict paths.
 - **Encrypted cookies**: the global middleware runs before `EncryptCookies`; cookies encrypted by Laravel are inspected in their encrypted form (to no effect), the others in plain text.
@@ -521,7 +524,7 @@ vendor/bin/sail artisan parry:demo-seed --count=400
 open http://localhost:8090/parry
 ```
 
-Independent measurement with [GoTestWAF](https://github.com/wallarm/gotestwaf): `benchmarks/gotestwaf.sh` (results and analysis in [benchmarks/GOTESTWAF.md](benchmarks/GOTESTWAF.md)).
+Independent measurement with [GoTestWAF](https://github.com/wallarm/gotestwaf): `benchmarks/gotestwaf.sh` (results and analysis in [benchmarks/GOTESTWAF.md](benchmarks/GOTESTWAF.md)), and with the [WAF Comparison Project](https://github.com/openappsec/waf-comparison-project): `php benchmarks/wcp.php` ([benchmarks/WCP.md](benchmarks/WCP.md)).
 
 Another PHP version can be tested through `PARRY_PHP_VERSION` in `.env` (8.2 to 8.5), then `vendor/bin/sail build`. The CI runs the tests on PHP 8.2 to 8.5 with Laravel 12 and 13, checks a minimum coverage of 90%, and runs PHPStan, Pint and `composer audit`.
 

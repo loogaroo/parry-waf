@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Loogaroo\Parry\Engine\Action;
 use Loogaroo\Parry\Engine\CompiledRule;
 use Loogaroo\Parry\Engine\Firewall;
@@ -27,6 +28,7 @@ function corpusRequest(array $case): Request
         $via === 'ua' => Request::create('/', 'GET', [], [], [], ['HTTP_USER_AGENT' => $payload]),
         $via === 'json' => Request::create('/api/commandes', 'POST', [], [], [], $ua + ['CONTENT_TYPE' => 'application/json'], $payload),
         $via === 'raw' => Request::create('/import', 'POST', [], [], [], $ua + ['CONTENT_TYPE' => 'application/xml'], $payload),
+        $via === 'file' => Request::create('/documents', 'POST', [], [], ['file' => UploadedFile::fake()->create($payload, 1)], $ua),
         str_starts_with($via, 'header:') => Request::create('/', 'GET', [], [], [], $ua + ['HTTP_'.strtoupper(str_replace('-', '_', substr($via, 7))) => $payload]),
         default => throw new InvalidArgumentException("Unknown via [{$via}]"),
     };

@@ -34,7 +34,7 @@ final class PhpInjectionRule extends PatternRule
         return [
             new Signature('PHP-001', '<\?(?:php\b|=|\s)', 5, description: 'PHP tag'),
             new Signature('PHP-002', '(?:^|[;{}(\s])[oc]:[+]?\d+:"[a-z0-9_\\\\]+":\d+:\{', 5, critical: true, description: 'Serialized PHP object'),
-            new Signature('PHP-003', "\\b(?:{$exec})(?:\\(|\\s+\\(\\s*['\"\$])", 5, description: 'PHP execution function'),
+            new Signature('PHP-003', "\\b(?:{$exec})(?:\\((?!\\s*if\\s*:)|\\s+\\(\\s*['\"\$])", 5, description: 'PHP execution function'),
             new Signature('PHP-004', '\$_(?:get|post|request|cookie|server|files|env|session)\s*\[|\$\{\s*@?\s*(?:eval|system|assert|print|echo|exec|passthru|shell_exec|phpinfo|md5|base64_decode|file_get_contents|file_put_contents|include|require)\s*\(', 5, description: 'PHP superglobal or expression'),
             new Signature('PHP-005', '\b(?:base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|strrev|hex2bin|convert_uudecode)\s*\(', 3, description: 'PHP deobfuscation'),
             new Signature('PHP-006', '\b(?:phpinfo|getenv|get_defined_vars|ini_set|set_time_limit|ignore_user_abort|chr)\s*\(\s*\)|\bphpinfo\s*\(', 3, description: 'Sensitive PHP function'),
